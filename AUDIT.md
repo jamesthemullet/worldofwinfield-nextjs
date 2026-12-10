@@ -101,7 +101,7 @@ audit adds new findings to the bottom of each section and leaves checked items a
 
 ## 3. Performance
 
-- [x] `/stocks` triggers a Next.js dev-overlay LCP warning: the largest-contentful-paint image (a `https://image.tmdb.org/t/p/w342/...jpg` poster) is not marked `loading="eager"`/priority, so it isn't prioritized for the LCP paint. Add `priority` to the above-the-fold image component on `pages/stocks.tsx`. (found: 2026-08-31) (resolved: 2026-12-10, PR #TBD — confirmed mislabeled file as earlier runs suspected: `pages/stocks.tsx` has no TMDB image at all. The actual TMDB-sourced poster images render via `components/FavouriteCoverGrid.tsx`'s `next/image` (used by `pages/favourite-movies.tsx` and other favourite pages), which had no `priority` prop on any cover, including the above-the-fold ones. Added a `priority` prop, set `true` for the first row of covers (`rowIndex < PRIORITY_ROW_COUNT`).)
+- [x] `/stocks` triggers a Next.js dev-overlay LCP warning: the largest-contentful-paint image (a `https://image.tmdb.org/t/p/w342/...jpg` poster) is not marked `loading="eager"`/priority, so it isn't prioritized for the LCP paint. Add `priority` to the above-the-fold image component on `pages/stocks.tsx`. (found: 2026-08-31) (resolved: 2026-12-10, PR #748 — confirmed mislabeled file as earlier runs suspected: `pages/stocks.tsx` has no TMDB image at all. The actual TMDB-sourced poster images render via `components/FavouriteCoverGrid.tsx`'s `next/image` (used by `pages/favourite-movies.tsx` and other favourite pages), which had no `priority` prop on any cover, including the above-the-fold ones. Added a `priority` prop, set `true` for the first row of covers (`rowIndex < PRIORITY_ROW_COUNT`).)
 
 ## 4. SEO / metadata
 
