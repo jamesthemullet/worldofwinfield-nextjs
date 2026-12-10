@@ -34,11 +34,14 @@ jobs:
         env:
           # @axe-core/cli bundles its own (older) chromedriver; skip downloading
           # it since we pass the matching driver from setup-chrome instead.
+          # no-sandbox: Ubuntu 24.04 runners' AppArmor policy blocks Chrome's
+          # sandbox for Chrome for Testing binaries, so Chrome exits on launch.
           CHROMEDRIVER_SKIP_DOWNLOAD: 'true'
         run: |
           npx --yes @axe-core/cli http://localhost:3000/ \
             --chrome-path "${{ steps.setup-chrome.outputs.chrome-path }}" \
             --chromedriver-path "${{ steps.setup-chrome.outputs.chromedriver-path }}" \
+            --chrome-options="no-sandbox,disable-dev-shm-usage" \
             --load-delay=1500 \
             --exit
   e2e:
