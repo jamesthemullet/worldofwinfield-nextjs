@@ -40,7 +40,15 @@ const initialsFor = (title: string): string => {
 // error (or a broken "not found" image) for a URL that Open Library reported as
 // valid, so we can't trust coverUrl alone — a broken <img> reads worse than the
 // placeholder, so fall back to it as soon as the browser fails to load the image.
-function BookCover({ title, coverUrl }: { title: string; coverUrl?: string | null }): JSX.Element {
+function BookCover({
+  title,
+  coverUrl,
+  priority,
+}: {
+  title: string;
+  coverUrl?: string | null;
+  priority: boolean;
+}): JSX.Element {
   const [hasErrored, setHasErrored] = useState(false);
 
   if (!coverUrl || hasErrored) {
@@ -60,10 +68,16 @@ function BookCover({ title, coverUrl }: { title: string; coverUrl?: string | nul
       sizes="(max-width: 768px) 40vw, 200px"
       quality={75}
       fill
+      priority={priority}
       onError={() => setHasErrored(true)}
     />
   );
 }
+
+// Grid columns are narrow (min 140-160px), so a typical viewport fits at least
+// this many cover images in the first, above-the-fold row — prioritize those
+// for LCP instead of lazy-loading every cover in a (potentially long) list.
+const PRIORITY_ROW_COUNT = 6;
 
 function FavouriteCoverGrid({
   headerRow,
@@ -108,7 +122,11 @@ function FavouriteCoverGrid({
               {indexRequired && (
                 <RankBadge aria-label={`Rank ${rowIndex + 1}`}>{rowIndex + 1}</RankBadge>
               )}
-              <BookCover title={title} coverUrl={coverUrl} />
+              <BookCover
+                title={title}
+                coverUrl={coverUrl}
+                priority={rowIndex < PRIORITY_ROW_COUNT}
+              />
             </CoverWrapper>
             <CardBody>
               <CardTitle>{title}</CardTitle>
