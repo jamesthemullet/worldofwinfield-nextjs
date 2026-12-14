@@ -47,5 +47,18 @@ entry and the post.
 - [ ] "Mentioned in a post" callout on the favourite entry, and a "see this favourite" link on the
   post.
 
+### 5. "Surprise me" random post — *Engagement, Fun*
+A `/random` route that sends the visitor to a random published blog post, linked as "Surprise me"
+from the nav and the blog footer, so there's a playful way into the back catalogue. The pick is
+weighted towards recent posts so it feels current, while older posts can still come up.
+
+- [ ] Weighted random picker: pure function taking posts with publish dates and returning one,
+  with a recency weighting (e.g. exponential decay by age, with a floor so old posts keep a
+  non-zero chance) + tests using an injected random source.
+- [ ] `/random` page: `getServerSideProps` fetches published post slugs/dates, runs the picker
+  and returns a non-cached redirect to `/[slug]`.
+- [ ] "Surprise me" link in the nav and blog footer, plus an e2e check that `/random` lands on a
+  post.
+
 ---
 *World of Winfield — product roadmap, 2 September 2026*
