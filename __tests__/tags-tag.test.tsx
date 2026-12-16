@@ -145,7 +145,7 @@ describe('getStaticProps', () => {
     expect(mockedGetPostsByTag).toHaveBeenCalledWith('travel');
     expect(result).toMatchObject({
       props: { posts: samplePosts, tag: 'travel' },
-      revalidate: 3600,
+      revalidate: 604800,
     });
   });
 
