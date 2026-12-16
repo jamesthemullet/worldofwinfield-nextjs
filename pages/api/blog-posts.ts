@@ -6,5 +6,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const rawAfter = req.query.after;
   const after = (Array.isArray(rawAfter) ? rawAfter[0] : rawAfter) ?? null;
   const posts = await getAllPostsForHome(false, after);
+  res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
   res.status(200).json(posts);
 }
