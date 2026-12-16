@@ -220,7 +220,8 @@ export const getStaticProps: GetStaticProps<TagsPostProps> = async ({ params }) 
       posts: data,
       tag,
     },
-    revalidate: 3600,
+    // WordPress refreshes this page when a post changes (pages/api/revalidate.ts); the timer is a weekly safety net.
+    revalidate: 604800,
   };
 };
 
