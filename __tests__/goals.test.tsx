@@ -58,11 +58,6 @@ jest.mock('../components/related-sections', () => ({
   ),
 }));
 
-jest.mock('dompurify', () => ({
-  __esModule: true,
-  default: { sanitize: (html: string) => html },
-}));
-
 const mockPost = {
   id: '1',
   title: 'My Goals Post',

@@ -3,11 +3,6 @@ import React from 'react';
 import '@testing-library/jest-dom';
 import PostTitle from './post-title';
 
-jest.mock('dompurify', () => ({
-  __esModule: true,
-  default: { sanitize: (html: string) => html },
-}));
-
 jest.mock('../pages/_app', () => ({
   colours: {
     dark: '#291720',

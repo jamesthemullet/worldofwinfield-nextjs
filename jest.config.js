@@ -25,26 +25,16 @@ const config = {
   ],
 };
 
-// `lib/sanitize.ts` requires jsdom on the server, and jsdom 30 depends on several ESM-only
-// packages. Jest can't require() those without transforming them to CommonJS, and next/jest only
+// `lib/sanitize.ts` uses sanitize-html, whose parser (htmlparser2) and its dependencies are
+// ESM-only. Jest can't require() those without transforming them to CommonJS, and next/jest only
 // appends to its transformIgnorePatterns, so add them to its node_modules exclusion list here.
-// `jsdom` itself is listed so packages nested under `jsdom/node_modules` are reached too.
 const esmPackages = [
-  'jsdom',
-  '@asamuzakjp/css-color',
-  '@asamuzakjp/dom-selector',
-  '@bramus/specificity',
-  '@csstools/color-helpers',
-  '@csstools/css-calc',
-  '@csstools/css-color-parser',
-  '@csstools/css-parser-algorithms',
-  '@csstools/css-tokenizer',
-  '@exodus/bytes',
-  'css-tree',
+  'htmlparser2',
+  'domhandler',
+  'domutils',
+  'dom-serializer',
+  'domelementtype',
   'entities',
-  'lru-cache',
-  'parse5',
-  'tough-cookie',
 ];
 
 module.exports = async () => {

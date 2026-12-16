@@ -4,11 +4,6 @@ import '@testing-library/jest-dom';
 import type { HeroPostProps } from '../lib/types';
 import HeroPost from './hero-post';
 
-jest.mock('dompurify', () => ({
-  __esModule: true,
-  default: { sanitize: (html: string) => html },
-}));
-
 jest.mock('./post-header', () => ({
   __esModule: true,
   default: ({ title }: { title: string }) => <div data-testid="post-header">{title}</div>,

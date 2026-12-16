@@ -57,11 +57,7 @@ export default function PostBody({ content }: PostBodyProps): JSX.Element {
   const [zoomedImage, setZoomedImage] = useState<{ src: string; alt: string } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const sanitizedContent = useMemo(
-    () =>
-      sanitize(resolveDataSrc(content), {
-        ADD_TAGS: ['script'],
-        ADD_ATTR: ['srcset', 'sizes', 'loading', 'decoding', 'async', 'charset'],
-      }),
+    () => sanitize(resolveDataSrc(content), { allowEmbedScripts: true }),
     [content],
   );
 

@@ -4,11 +4,6 @@ import '@testing-library/jest-dom';
 import type { PostPreviewProps } from '../lib/types';
 import PostPreview from './post-preview';
 
-jest.mock('dompurify', () => ({
-  __esModule: true,
-  default: { sanitize: (html: string) => html },
-}));
-
 jest.mock('./post-header', () => ({
   __esModule: true,
   default: ({ title }: { title: string }) => <div data-testid="post-header">{title}</div>,

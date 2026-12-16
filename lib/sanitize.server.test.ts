@@ -15,13 +15,13 @@ describe('sanitize (no browser window, e.g. getStaticProps/SSG)', () => {
     expect(result).toContain('Safe text');
   });
 
-  it('still keeps Getty embed scripts when a caller opts in via ADD_TAGS', () => {
+  it('still keeps Getty embed scripts when a caller opts in', () => {
     const html =
       "<a class='gie-single' href='https://www.gettyimages.com/detail/123'>Embed from Getty Images</a>" +
       '<script>window.gie=window.gie||function(c){(window.gie.q=window.gie.q||[]).push(c)};</script>' +
       '<script src="https://embed-cdn.gettyimages.com/widgets.js" async charset="utf-8"></script>';
 
-    const result = sanitize(html, { ADD_TAGS: ['script'], ADD_ATTR: ['async', 'charset'] });
+    const result = sanitize(html, { allowEmbedScripts: true });
 
     expect(result).toContain('window.gie');
     expect(result).toContain('embed-cdn.gettyimages.com/widgets.js');
