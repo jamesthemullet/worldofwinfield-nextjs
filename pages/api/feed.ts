@@ -43,5 +43,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 </rss>`;
 
   res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=86400');
   res.status(200).send(feed);
 }

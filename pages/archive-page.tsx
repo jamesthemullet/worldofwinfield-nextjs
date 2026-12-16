@@ -104,7 +104,7 @@ const ArchivePage = ({ posts: { posts }, month, year }: ArchivePageProps): JSX.E
   );
 };
 
-export const getServerSideProps: GetServerSideProps<ArchivePageProps> = async ({ query }) => {
+export const getServerSideProps: GetServerSideProps<ArchivePageProps> = async ({ query, res }) => {
   const month = parseInt(
     Array.isArray(query.month) ? (query.month[0] ?? '') : (query.month ?? ''),
     10,
@@ -119,6 +119,8 @@ export const getServerSideProps: GetServerSideProps<ArchivePageProps> = async ({
   }
 
   const posts = await getPostsByDate(month, year);
+  // Cache on Vercel's CDN so repeat visits and crawlers don't run the function.
+  res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
   return {
     props: { posts, month, year },
   };
