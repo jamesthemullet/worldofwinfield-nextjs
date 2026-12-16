@@ -12,7 +12,7 @@ import RelatedPosts from '../components/related-posts';
 import SectionSeparator from '../components/section-separator';
 import ShareBar from '../components/share-bar';
 import Tags from '../components/tags';
-import { getAdjacentPosts, getAllPostsWithSlug, getPost, getRelatedPosts } from '../lib/api';
+import { getAdjacentPosts, getPost, getRelatedPosts } from '../lib/api';
 import type { PostProps } from '../lib/types';
 import Custom404 from './404';
 
@@ -135,16 +135,6 @@ export const getStaticProps: GetStaticProps = async ({ params, preview = false }
   };
 };
 
-export const getStaticPaths: GetStaticPaths = async () => {
-  try {
-    const allPosts = await getAllPostsWithSlug();
-
-    return {
-      paths: (allPosts?.edges ?? []).map(({ node }) => `/${node.slug}`),
-      fallback: true,
-    };
-  } catch (error) {
-    console.error('getStaticPaths: failed to fetch post slugs from WordPress', error);
-    return { paths: [], fallback: true };
-  }
-};
+// Posts aren't pre-rendered at build time: there are ~900 and rendering them all made every build
+// slow and expensive. Each post renders on its first visit, then is served from the cache.
+export const getStaticPaths: GetStaticPaths = async () => ({ paths: [], fallback: 'blocking' });

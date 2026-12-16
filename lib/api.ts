@@ -58,10 +58,6 @@ type PreviewPostResponse = {
   post: { databaseId: number; slug: string; status: string } | null;
 };
 
-type AllPostsWithSlugResponse = {
-  posts: { edges: { node: { slug: string } }[] };
-};
-
 type FirstPostResponse = {
   posts: IndexPageProps['firstPost'];
 };
@@ -226,23 +222,6 @@ export async function getPreviewPost(
     },
   );
   return data.post;
-}
-
-export async function getAllPostsWithSlug(): Promise<
-  AllPostsWithSlugResponse['posts'] | undefined
-> {
-  const data = await fetchAPI<AllPostsWithSlugResponse>(`
-    {
-      posts(first: 10000) {
-        edges {
-          node {
-            slug
-          }
-        }
-      }
-    }
-  `);
-  return data.posts;
 }
 
 type AllPostsWithTagsResponse = {
