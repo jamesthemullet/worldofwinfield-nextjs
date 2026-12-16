@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import React from 'react';
 import '@testing-library/jest-dom';
-import DOMPurify from 'dompurify';
+import { sanitize } from '../lib/sanitize';
 import PostBody from './post-body';
 
 jest.mock('../pages/_app', () => ({
@@ -17,11 +17,8 @@ jest.mock('../pages/_app', () => ({
   },
 }));
 
-jest.mock('dompurify', () => ({
-  __esModule: true,
-  default: {
-    sanitize: jest.fn((html: string) => html),
-  },
+jest.mock('../lib/sanitize', () => ({
+  sanitize: jest.fn((html: string) => html),
 }));
 
 describe('PostBody ', () => {
@@ -41,15 +38,9 @@ describe('PostBody ', () => {
     expect(container).toBeInTheDocument();
   });
 
-  it('passes content through DOMPurify.sanitize with extended attributes and script tag opt-in', () => {
+  it('sanitizes content with embed scripts allowed', () => {
     render(<PostBody content="<p>Test content</p>" />);
-    expect(DOMPurify.sanitize).toHaveBeenCalledWith(
-      '<p>Test content</p>',
-      expect.objectContaining({
-        ADD_TAGS: ['script'],
-        ADD_ATTR: expect.arrayContaining(['srcset', 'async', 'charset']),
-      }),
-    );
+    expect(sanitize).toHaveBeenCalledWith('<p>Test content</p>', { allowEmbedScripts: true });
   });
 
   it('re-creates script tags after mount so embeds like Getty execute', () => {
@@ -79,7 +70,7 @@ describe('PostBody ', () => {
 
   it('converts data-src to src before sanitizing', () => {
     render(<PostBody content='<img data-src="/foo.jpg" />' />);
-    expect(DOMPurify.sanitize).toHaveBeenCalledWith(
+    expect(sanitize).toHaveBeenCalledWith(
       expect.stringContaining('src="/foo.jpg"'),
       expect.anything(),
     );
@@ -87,11 +78,11 @@ describe('PostBody ', () => {
 
   it('replaces placeholder src when data-src is also present', () => {
     render(<PostBody content='<img src="data:image/gif;base64,ABC" data-src="/real.jpg" />' />);
-    expect(DOMPurify.sanitize).toHaveBeenCalledWith(
+    expect(sanitize).toHaveBeenCalledWith(
       expect.stringMatching(/src="\/real\.jpg"/),
       expect.anything(),
     );
-    expect(DOMPurify.sanitize).not.toHaveBeenCalledWith(
+    expect(sanitize).not.toHaveBeenCalledWith(
       expect.stringContaining('data:image/gif'),
       expect.anything(),
     );
