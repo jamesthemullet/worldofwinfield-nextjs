@@ -1,13 +1,10 @@
-import fs from 'fs';
 import { resolveRestaurantCovers } from './restaurant-covers';
+import { listStaticImages } from './static-images';
 
-jest.mock('fs');
+jest.mock('./static-images');
 
-const mockedReaddirSync = jest.mocked(fs.readdirSync);
-
-const mockFiles = (files: string[]) => {
-  mockedReaddirSync.mockReturnValue(files as unknown as ReturnType<typeof fs.readdirSync>);
-};
+const mockedListStaticImages = jest.mocked(listStaticImages);
+const mockFiles = (files: string[]) => mockedListStaticImages.mockReturnValue(files);
 
 beforeEach(() => {
   mockFiles([]);
@@ -32,14 +29,6 @@ describe('resolveRestaurantCovers', () => {
     const result = resolveRestaurantCovers(['Unknown Restaurant']);
 
     expect(result['Unknown Restaurant']).toBeNull();
-  });
-
-  it('returns null for every restaurant when the images directory is missing', () => {
-    mockedReaddirSync.mockImplementation(() => {
-      throw new Error('ENOENT');
-    });
-
-    expect(resolveRestaurantCovers(['Quo Vadis'])['Quo Vadis']).toBeNull();
   });
 
   it('expands & to "and" when matching restaurant names', () => {

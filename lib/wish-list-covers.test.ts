@@ -1,12 +1,13 @@
-import fs from 'fs';
+import { listStaticImages } from './static-images';
 import { resolveWishListCovers } from './wish-list-covers';
 
-jest.mock('fs');
+jest.mock('./static-images');
 
-const mockedExistsSync = jest.mocked(fs.existsSync);
+const mockedListStaticImages = jest.mocked(listStaticImages);
+const mockFiles = (files: string[]) => mockedListStaticImages.mockReturnValue(files);
 
 beforeEach(() => {
-  mockedExistsSync.mockReturnValue(false);
+  mockFiles([]);
 });
 
 afterEach(() => {
@@ -15,9 +16,7 @@ afterEach(() => {
 
 describe('resolveWishListCovers', () => {
   it('returns the image path when a jpg file exists for the place', () => {
-    mockedExistsSync.mockImplementation((filePath) =>
-      String(filePath).endsWith('san-sebastian.jpg'),
-    );
+    mockFiles(['san-sebastian.jpg']);
 
     const result = resolveWishListCovers(['San Sebastian']);
 
@@ -31,7 +30,7 @@ describe('resolveWishListCovers', () => {
   });
 
   it('resolves multiple places and keys the result by name', () => {
-    mockedExistsSync.mockImplementation((filePath) => String(filePath).endsWith('tokyo.jpg'));
+    mockFiles(['tokyo.jpg']);
 
     const result = resolveWishListCovers(['Tokyo', 'Unknown Place']);
 

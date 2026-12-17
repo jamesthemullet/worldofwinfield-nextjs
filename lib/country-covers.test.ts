@@ -1,12 +1,13 @@
-import fs from 'fs';
 import { resolveCountryCovers } from './country-covers';
+import { listStaticImages } from './static-images';
 
-jest.mock('fs');
+jest.mock('./static-images');
 
-const mockedExistsSync = jest.mocked(fs.existsSync);
+const mockedListStaticImages = jest.mocked(listStaticImages);
+const mockFiles = (files: string[]) => mockedListStaticImages.mockReturnValue(files);
 
 beforeEach(() => {
-  mockedExistsSync.mockReturnValue(false);
+  mockFiles([]);
 });
 
 afterEach(() => {
@@ -15,9 +16,7 @@ afterEach(() => {
 
 describe('resolveCountryCovers', () => {
   it('returns the image path when a jpg file exists for the country', () => {
-    mockedExistsSync.mockImplementation((filePath) =>
-      String(filePath).endsWith('north-macedonia.jpg'),
-    );
+    mockFiles(['north-macedonia.jpg']);
 
     const result = resolveCountryCovers(['North Macedonia']);
 
@@ -31,7 +30,7 @@ describe('resolveCountryCovers', () => {
   });
 
   it('checks all supported extensions in order, returning the first match', () => {
-    mockedExistsSync.mockImplementation((filePath) => String(filePath).endsWith('france.webp'));
+    mockFiles(['france.webp']);
 
     const result = resolveCountryCovers(['France']);
 

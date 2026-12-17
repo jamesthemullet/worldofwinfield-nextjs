@@ -1,12 +1,13 @@
-import fs from 'fs';
 import { resolveCityCovers } from './city-covers';
+import { listStaticImages } from './static-images';
 
-jest.mock('fs');
+jest.mock('./static-images');
 
-const mockedExistsSync = jest.mocked(fs.existsSync);
+const mockedListStaticImages = jest.mocked(listStaticImages);
+const mockFiles = (files: string[]) => mockedListStaticImages.mockReturnValue(files);
 
 beforeEach(() => {
-  mockedExistsSync.mockReturnValue(false);
+  mockFiles([]);
 });
 
 afterEach(() => {
@@ -15,7 +16,7 @@ afterEach(() => {
 
 describe('resolveCityCovers', () => {
   it('returns the image path when a jpg file exists for the city', () => {
-    mockedExistsSync.mockImplementation((filePath) => String(filePath).endsWith('ibiza-town.jpg'));
+    mockFiles(['ibiza-town.jpg']);
 
     const result = resolveCityCovers(['Ibiza Town']);
 
@@ -29,7 +30,7 @@ describe('resolveCityCovers', () => {
   });
 
   it('resolves multiple cities and keys the result by name', () => {
-    mockedExistsSync.mockImplementation((filePath) => String(filePath).endsWith('paris.jpg'));
+    mockFiles(['paris.jpg']);
 
     const result = resolveCityCovers(['Paris', 'Unknown City']);
 

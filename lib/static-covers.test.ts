@@ -1,12 +1,13 @@
-import fs from 'fs';
 import { findStaticImagePath, resolveStaticCovers, slugify } from './static-covers';
+import { listStaticImages } from './static-images';
 
-jest.mock('fs');
+jest.mock('./static-images');
 
-const mockedExistsSync = jest.mocked(fs.existsSync);
+const mockedListStaticImages = jest.mocked(listStaticImages);
+const mockFiles = (files: string[]) => mockedListStaticImages.mockReturnValue(files);
 
 beforeEach(() => {
-  mockedExistsSync.mockReturnValue(false);
+  mockFiles([]);
 });
 
 afterEach(() => {
@@ -25,9 +26,7 @@ describe('slugify', () => {
 
 describe('findStaticImagePath', () => {
   it('returns the image path when a supported file exists for the slugified name', () => {
-    mockedExistsSync.mockImplementation((filePath) =>
-      String(filePath).endsWith('mature-blue-stilton.jpg'),
-    );
+    mockFiles(['mature-blue-stilton.jpg']);
 
     expect(findStaticImagePath('Mature Blue Stilton', 'cheese')).toBe(
       '/images/cheese/mature-blue-stilton.jpg',
@@ -40,13 +39,13 @@ describe('findStaticImagePath', () => {
 
   it('returns null when the name has no slug-able characters', () => {
     expect(findStaticImagePath('!!!', 'cheese')).toBeNull();
-    expect(mockedExistsSync).not.toHaveBeenCalled();
+    expect(mockedListStaticImages).not.toHaveBeenCalled();
   });
 });
 
 describe('resolveStaticCovers', () => {
   it('resolves each name to its image path or null', () => {
-    mockedExistsSync.mockImplementation((filePath) => String(filePath).endsWith('ibiza-town.jpg'));
+    mockFiles(['ibiza-town.jpg']);
 
     const result = resolveStaticCovers(['Ibiza Town', 'Unknown City'], 'cities');
 

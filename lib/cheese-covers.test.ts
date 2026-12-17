@@ -1,12 +1,13 @@
-import fs from 'fs';
 import { resolveCheeseCovers } from './cheese-covers';
+import { listStaticImages } from './static-images';
 
-jest.mock('fs');
+jest.mock('./static-images');
 
-const mockedExistsSync = jest.mocked(fs.existsSync);
+const mockedListStaticImages = jest.mocked(listStaticImages);
+const mockFiles = (files: string[]) => mockedListStaticImages.mockReturnValue(files);
 
 beforeEach(() => {
-  mockedExistsSync.mockReturnValue(false);
+  mockFiles([]);
 });
 
 afterEach(() => {
@@ -15,9 +16,7 @@ afterEach(() => {
 
 describe('resolveCheeseCovers', () => {
   it('returns the image path when a jpg file exists for the cheese', () => {
-    mockedExistsSync.mockImplementation((filePath) =>
-      String(filePath).endsWith('mature-blue-stilton.jpg'),
-    );
+    mockFiles(['mature-blue-stilton.jpg']);
 
     const result = resolveCheeseCovers(['Mature Blue Stilton']);
 
@@ -31,7 +30,7 @@ describe('resolveCheeseCovers', () => {
   });
 
   it('slugifies cheese names with special characters when looking up files', () => {
-    mockedExistsSync.mockImplementation((filePath) => String(filePath).endsWith('comte-aop.jpg'));
+    mockFiles(['comte-aop.jpg']);
 
     const result = resolveCheeseCovers(['Comté AOP']);
 
