@@ -1,12 +1,13 @@
-import fs from 'fs';
 import { resolveBeerCovers } from './beer-covers';
+import { listStaticImages } from './static-images';
 
-jest.mock('fs');
+jest.mock('./static-images');
 
-const mockedExistsSync = jest.mocked(fs.existsSync);
+const mockedListStaticImages = jest.mocked(listStaticImages);
+const mockFiles = (files: string[]) => mockedListStaticImages.mockReturnValue(files);
 
 beforeEach(() => {
-  mockedExistsSync.mockReturnValue(false);
+  mockFiles([]);
 });
 
 afterEach(() => {
@@ -15,9 +16,7 @@ afterEach(() => {
 
 describe('resolveBeerCovers', () => {
   it('returns the image path when a jpg file exists for the brewery', () => {
-    mockedExistsSync.mockImplementation((filePath) =>
-      String(filePath).endsWith('moor-beer-company.jpg'),
-    );
+    mockFiles(['moor-beer-company.jpg']);
 
     const result = resolveBeerCovers([{ beerName: 'Dark Star', brewery: 'Moor Beer Company' }]);
 
@@ -25,7 +24,7 @@ describe('resolveBeerCovers', () => {
   });
 
   it('returns null when no image file exists for the brewery', () => {
-    mockedExistsSync.mockReturnValue(false);
+    mockFiles([]);
 
     const result = resolveBeerCovers([{ beerName: 'Unknown Pint', brewery: 'Unknown Brewery' }]);
 
@@ -33,9 +32,7 @@ describe('resolveBeerCovers', () => {
   });
 
   it('slugifies brewery names with spaces and punctuation when looking up files', () => {
-    mockedExistsSync.mockImplementation((filePath) =>
-      String(filePath).endsWith('brasserie-dupont.jpg'),
-    );
+    mockFiles(['brasserie-dupont.jpg']);
 
     const result = resolveBeerCovers([{ beerName: 'Saison Dupont', brewery: 'Brasserie Dupont' }]);
 
@@ -43,11 +40,7 @@ describe('resolveBeerCovers', () => {
   });
 
   it('prefers a beer-specific image over the brewery image when both exist', () => {
-    mockedExistsSync.mockImplementation(
-      (filePath) =>
-        String(filePath).endsWith('shine.jpg') ||
-        String(filePath).endsWith('moor-beer-company.jpg'),
-    );
+    mockFiles(['shine.jpg', 'moor-beer-company.jpg']);
 
     const result = resolveBeerCovers([{ beerName: 'Shine', brewery: 'Moor Beer Company' }]);
 
@@ -55,9 +48,7 @@ describe('resolveBeerCovers', () => {
   });
 
   it('falls back to the brewery image when no beer-specific image exists', () => {
-    mockedExistsSync.mockImplementation((filePath) =>
-      String(filePath).endsWith('moor-beer-company.jpg'),
-    );
+    mockFiles(['moor-beer-company.jpg']);
 
     const result = resolveBeerCovers([
       { beerName: 'Some Other Beer', brewery: 'Moor Beer Company' },

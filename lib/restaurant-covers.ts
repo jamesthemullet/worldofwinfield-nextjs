@@ -1,5 +1,4 @@
-import fs from 'fs';
-import path from 'path';
+import { listStaticImages } from './static-images';
 
 // Google Places Photos needs an API key with billing enabled, and the same
 // search-by-name unreliability that hit beers/cheese would apply here too -
@@ -9,7 +8,6 @@ import path from 'path';
 // matching file falls back to the initials placeholder, so partial coverage
 // is fine.
 
-const RESTAURANT_IMAGES_DIR = path.join(process.cwd(), 'public', 'images', 'restaurants');
 const SUPPORTED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'];
 
 // Matching ignores case, accents and all punctuation/whitespace, so
@@ -25,17 +23,12 @@ const toMatchKey = (name: string): string =>
 
 const buildImageIndex = (): Map<string, string> => {
   const index = new Map<string, string>();
-  let files: string[];
-  try {
-    files = fs.readdirSync(RESTAURANT_IMAGES_DIR);
-  } catch {
-    return index;
-  }
-
-  for (const file of files) {
-    const extension = path.extname(file).toLowerCase();
+  for (const file of listStaticImages('restaurants')) {
+    const dot = file.lastIndexOf('.');
+    if (dot <= 0) continue;
+    const extension = file.slice(dot).toLowerCase();
     if (!SUPPORTED_EXTENSIONS.includes(extension)) continue;
-    const key = toMatchKey(path.basename(file, path.extname(file)));
+    const key = toMatchKey(file.slice(0, dot));
     if (key && !index.has(key)) index.set(key, `/images/restaurants/${encodeURIComponent(file)}`);
   }
 
