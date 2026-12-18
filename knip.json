@@ -9,7 +9,14 @@
     "lib/imageLoader.ts",
     "open-next.config.ts"
   ],
-  "ignoreDependencies": ["tsc-files", "ts-node", "ws", "dotenv", "jest-environment-jsdom"],
+  "ignoreDependencies": [
+    "tsc-files",
+    "ts-node",
+    "ws",
+    "dotenv",
+    "jest-environment-jsdom",
+    "react-server-dom-webpack"
+  ],
   "ignoreExportsUsedInFile": {
     "interface": true,
     "type": true
