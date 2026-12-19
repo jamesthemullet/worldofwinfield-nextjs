@@ -12,6 +12,8 @@ const config = defineCloudflareConfig({
 // Next.js server files the OpenNext bundler still needs to resolve.
 // Next.js redirects `react-server-dom-webpack` to its own copy at runtime, which the
 // bundler doesn't see, so that package is a devDependency (see knip.json).
-config.buildCommand = 'npx next build --webpack';
+// Running next directly skips package.json's postbuild hook, so next-sitemap runs here
+// too; it writes sitemap.xml into public/ before OpenNext copies the static assets.
+config.buildCommand = 'npx next build --webpack && npx next-sitemap';
 
 export default config;
