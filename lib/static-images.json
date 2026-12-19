@@ -109,7 +109,9 @@
     "zakopane.jpg",
     "zurich.jpg"
   ],
-  "countries": ["README.md"],
+  "countries": [
+    "README.md"
+  ],
   "restaurants": [
     "50-kalo.jpg",
     "README.md",
@@ -162,5 +164,7 @@
     "thunderbird.jpg",
     "whytes.jpg"
   ],
-  "wish-list": ["README.md"]
+  "wish-list": [
+    "README.md"
+  ]
 }

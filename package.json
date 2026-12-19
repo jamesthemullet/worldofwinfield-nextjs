@@ -18,7 +18,10 @@
     "test:e2e": "playwright test",
     "optimize:cities": "node scripts/optimize-cover-images.js cities",
     "optimize:restaurants": "node scripts/optimize-cover-images.js restaurants",
-    "postbuild": "next-sitemap"
+    "postbuild": "next-sitemap",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare deploy"
   },
   "lint-staged": {
     "**/*.{js,jsx,ts,tsx,json}": "biome check --write",
@@ -36,7 +39,7 @@
     "@types/react-dom": "19.3.0",
     "accented": "^1.2.0",
     "date-fns": "^4.0.0",
-    "next": "16.5.1",
+    "next": "16.5.3",
     "next-sitemap": "4.2.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -49,6 +52,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.4.14",
     "@next/bundle-analyzer": "^16.2.9",
+    "@opennextjs/cloudflare": "^1.21.1",
     "@playwright/test": "^1.61.1",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^8.0.0",
@@ -58,7 +62,10 @@
     "jest": "^30.0.0",
     "jest-environment-jsdom": "^30.0.0",
     "knip": "^6.0.0",
+    "react-server-dom-webpack": "19.3.1",
     "sharp": "0.35.6",
-    "ts-node": "^10.9.2"
-  }
+    "ts-node": "^10.9.2",
+    "wrangler": "^4.175.0"
+  },
+  "packageManager": "yarn@1.22.22"
 }

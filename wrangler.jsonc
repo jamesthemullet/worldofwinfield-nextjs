@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare Workers build of the site via OpenNext (https://opennext.js.org/cloudflare).
+  // Build: yarn cf:build · Deploy: yarn cf:deploy · Local Workers preview: yarn cf:preview
+  "name": "worldofwinfield",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // res.revalidate() in pages/api/revalidate.ts calls the Worker itself.
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "worldofwinfield"
+    }
+  ],
+  // ISR pages are cached in R2. Create once: npx wrangler r2 bucket create worldofwinfield-cache
+  "r2_buckets": [
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "worldofwinfield-cache"
+    }
+  ],
+  // Queue that refreshes ISR pages in the background when their timer runs out.
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "NEXT_CACHE_DO_QUEUE",
+        "class_name": "DOQueueHandler"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["DOQueueHandler"]
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

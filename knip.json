@@ -6,9 +6,17 @@
     "realtime/server.js",
     "scripts/enrich-tracks.js",
     "scripts/resolve-dj-covers.js",
-    "lib/imageLoader.ts"
+    "lib/imageLoader.ts",
+    "open-next.config.ts"
   ],
-  "ignoreDependencies": ["tsc-files", "ts-node", "ws", "dotenv", "jest-environment-jsdom"],
+  "ignoreDependencies": [
+    "tsc-files",
+    "ts-node",
+    "ws",
+    "dotenv",
+    "jest-environment-jsdom",
+    "react-server-dom-webpack"
+  ],
   "ignoreExportsUsedInFile": {
     "interface": true,
     "type": true
