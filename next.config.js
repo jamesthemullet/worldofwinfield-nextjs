@@ -25,6 +25,10 @@ const nextConfig = {
     'd3-transition',
     'd3-zoom',
     'internmap',
+    // sanitize-html is CommonJS but requires the ESM-only htmlparser2 v12; bundling both
+    // avoids ERR_REQUIRE_ESM when the serverless runtime loads them at request time.
+    'sanitize-html',
+    'htmlparser2',
   ],
   images: {
     loader: 'custom',
