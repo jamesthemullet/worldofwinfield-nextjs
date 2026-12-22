@@ -89,6 +89,40 @@ describe('fetchAPI (via exported functions)', () => {
     expect(mockFetch).toHaveBeenCalledTimes(3);
   });
 
+  it('waits longer between retries during next build', async () => {
+    jest.useFakeTimers();
+    process.env.NEXT_PHASE = 'phase-production-build';
+    try {
+      const blocked = {
+        ok: true,
+        status: 200,
+        statusText: 'OK',
+        headers: { get: () => 'text/html' },
+        text: () => Promise.resolve('<title>One moment, please...</title>'),
+      };
+      mockFetch
+        .mockResolvedValueOnce(blocked)
+        .mockResolvedValueOnce(blocked)
+        .mockResolvedValueOnce(blocked)
+        .mockResolvedValueOnce(gqlSuccess({ posts: { nodes: [] } }));
+
+      const result = searchBlogPosts('x');
+
+      await jest.advanceTimersByTimeAsync(1999);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      await jest.advanceTimersByTimeAsync(1);
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+      await jest.advanceTimersByTimeAsync(5000);
+      expect(mockFetch).toHaveBeenCalledTimes(3);
+      await jest.advanceTimersByTimeAsync(10000);
+      expect(mockFetch).toHaveBeenCalledTimes(4);
+      await expect(result).resolves.toEqual([]);
+    } finally {
+      delete process.env.NEXT_PHASE;
+      jest.useRealTimers();
+    }
+  });
+
   it('includes the page title and a text snippet of an HTML response in the error', async () => {
     mockFetch.mockResolvedValue({
       ok: true,

@@ -17,8 +17,10 @@ type FetchAPIOptions = {
   variables?: Record<string, unknown>;
 };
 
-const MAX_FETCH_ATTEMPTS = 3;
-const RETRY_DELAY_MS = 500;
+const RETRY_DELAYS_MS = [500, 1000];
+// WordPress intermittently serves a bot-check page to CI build machines, so builds wait
+// longer for it to clear. Visitors keep the short delays.
+const BUILD_RETRY_DELAYS_MS = [2000, 5000, 10000];
 
 // Shared featuredImage GraphQL selections, reused verbatim across several query
 // templates below. Field order/whitespace doesn't affect GraphQL parsing, so these
@@ -165,8 +167,11 @@ async function fetchAPI<T>(query = '', { variables }: FetchAPIOptions = {}): Pro
   }
 
   let lastError: Error = new Error('Failed to fetch API');
+  // Next.js sets NEXT_PHASE for the whole of `next build`.
+  const retryDelays =
+    process.env.NEXT_PHASE === 'phase-production-build' ? BUILD_RETRY_DELAYS_MS : RETRY_DELAYS_MS;
 
-  for (let attempt = 1; attempt <= MAX_FETCH_ATTEMPTS; attempt++) {
+  for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
     let res: Response;
     try {
       res = await fetch(apiUrl, {
@@ -179,7 +184,7 @@ async function fetchAPI<T>(query = '', { variables }: FetchAPIOptions = {}): Pro
       });
     } catch (error) {
       lastError = error instanceof Error ? error : new Error(String(error));
-      if (attempt < MAX_FETCH_ATTEMPTS) await wait(attempt * RETRY_DELAY_MS);
+      if (attempt < retryDelays.length) await wait(retryDelays[attempt]);
       continue;
     }
 
@@ -189,7 +194,7 @@ async function fetchAPI<T>(query = '', { variables }: FetchAPIOptions = {}): Pro
       lastError = new Error(
         `WordPress API request failed: ${res.status} ${res.statusText} (content-type: ${contentType || 'unknown'})${snippet ? ` body: ${snippet}` : ''}`,
       );
-      if (attempt < MAX_FETCH_ATTEMPTS) await wait(attempt * RETRY_DELAY_MS);
+      if (attempt < retryDelays.length) await wait(retryDelays[attempt]);
       continue;
     }
 

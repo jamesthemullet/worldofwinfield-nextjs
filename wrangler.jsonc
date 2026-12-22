@@ -41,5 +41,16 @@
   ],
   "observability": {
     "enabled": true
+  },
+  // Used by `wrangler preview`, which Workers Builds runs for non-production branches.
+  // Previews inherit no bindings. The self-reference and queue are left out on purpose: a
+  // service binding always calls the live Worker, so previews don't refresh ISR pages.
+  "previews": {
+    "r2_buckets": [
+      {
+        "binding": "NEXT_INC_CACHE_R2_BUCKET",
+        "bucket_name": "worldofwinfield-cache-preview"
+      }
+    ]
   }
 }
