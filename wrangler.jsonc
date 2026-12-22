@@ -46,6 +46,10 @@
   // Previews inherit no bindings. The self-reference and queue are left out on purpose: a
   // service binding always calls the live Worker, so previews don't refresh ISR pages.
   "previews": {
+    // Needed at runtime too: a new preview's cache is empty, so pages render on request.
+    "vars": {
+      "WORDPRESS_API_URL": "https://blog.worldofwinfield.co.uk/graphql"
+    },
     "r2_buckets": [
       {
         "binding": "NEXT_INC_CACHE_R2_BUCKET",
