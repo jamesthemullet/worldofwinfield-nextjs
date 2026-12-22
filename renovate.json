@@ -4,7 +4,6 @@
   "prHourlyLimit": 10,
   "timezone": "Europe/London",
   "schedule": ["* 2-5 * * 1"],
-  "ignoreDeps": ["sanitize-html"],
   "packageRules": [
     {
       "matchUpdateTypes": ["minor", "patch"],
