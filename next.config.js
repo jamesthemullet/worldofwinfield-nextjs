@@ -25,10 +25,20 @@ const nextConfig = {
     'd3-transition',
     'd3-zoom',
     'internmap',
-    // sanitize-html 2.18+ require()s the ESM-only htmlparser2 12, which Vercel's runtime can't load.
-    // Bundling it lets Turbopack resolve that import at build time instead.
+    // sanitize-html 2.18+ require()s the ESM-only htmlparser2 12, which Vercel's runtime can't load,
+    // and webpack (the Cloudflare build) refuses to leave ESM external. Bundle the whole chain.
     'sanitize-html',
+    'htmlparser2',
+    'domhandler',
+    'domutils',
+    'dom-serializer',
+    'domelementtype',
+    'entities',
   ],
+  // Webpack (the Cloudflare build) throws on any require() of an ESM package before it checks
+  // transpilePackages. 'loose' skips that throw, so the packages above get bundled instead.
+  // Turbopack rejects 'loose', and Next sets TURBOPACK before loading this file when it's in use.
+  ...(process.env.TURBOPACK ? {} : { experimental: { esmExternals: 'loose' } }),
   images: {
     loader: 'custom',
     loaderFile: './lib/imageLoader.ts',
