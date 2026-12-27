@@ -25,6 +25,9 @@ const nextConfig = {
     'd3-transition',
     'd3-zoom',
     'internmap',
+    // sanitize-html 2.18+ require()s the ESM-only htmlparser2 12, which Vercel's runtime can't load.
+    // Bundling it lets Turbopack resolve that import at build time instead.
+    'sanitize-html',
   ],
   images: {
     loader: 'custom',
