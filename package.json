@@ -67,5 +67,8 @@
     "ts-node": "^10.9.2",
     "wrangler": "^4.175.0"
   },
-  "packageManager": "yarn@1.22.22"
+  "packageManager": "yarn@1.22.22",
+  "resolutions": {
+    "terser": "^5.51.3"
+  }
 }
